@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Apex Stackline</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15162E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stackline">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAFF;
+    --surface:#FFFFFF;
+    --surface-2:#F2F3FC;
+    --surface-3:#E9EAF9;
+    --border:rgba(20,22,50,0.09);
+    --border-strong:rgba(20,22,50,0.16);
+    --text:#15162E;
+    --text-dim:rgba(21,22,46,0.58);
+    --text-dimmer:rgba(21,22,46,0.38);
+    --school:#F5A623;
+    --school-dim:rgba(245,166,35,0.14);
+    --freelance:#0DAE9B;
+    --freelance-dim:rgba(13,174,155,0.13);
+    --learning:#7C5CFC;
+    --learning-dim:rgba(124,92,252,0.13);
+    --personal:#FF4D80;
+    --personal-dim:rgba(255,77,128,0.13);
+    --shadow-sm:0 1px 2px rgba(21,22,46,0.05), 0 1px 1px rgba(21,22,46,0.03);
+    --shadow-md:0 4px 16px rgba(21,22,46,0.07);
+    --radius:16px;
+    --radius-sm:10px;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font-body);}
+  body{min-height:100vh;padding-bottom:84px;}
+  ::selection{background:var(--freelance-dim);}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--freelance);outline-offset:1px;}
+  button:focus-visible{outline:2px solid var(--freelance);outline-offset:2px;}
+  a{color:inherit;}
+
+  #app{max-width:560px;margin:0 auto;padding:18px 16px 8px;}
+
+  /* ---- Header ---- */
+  .app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .stack-logo{width:30px;height:30px;position:relative;flex-shrink:0;}
+  .stack-logo span{position:absolute;width:16px;height:16px;border-radius:5px;opacity:0.92;}
+  .stack-logo span:nth-child(1){background:var(--school);top:2px;left:0;transform:rotate(-8deg);}
+  .stack-logo span:nth-child(2){background:var(--freelance);top:6px;left:7px;transform:rotate(4deg);}
+  .stack-logo span:nth-child(3){background:var(--learning);top:10px;left:2px;transform:rotate(14deg);opacity:0.85;}
+  .brand-name{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-0.01em;}
+  .header-date{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);text-align:right;line-height:1.4;}
+
+  h1,h2,h3{font-family:var(--font-display);margin:0;letter-spacing:-0.01em;}
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);font-family:var(--font-mono);font-weight:500;margin:0 0 10px 2px;}
+
+  /* ---- Cards ---- */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);}
+  .card-flat{background:var(--surface-2);border-radius:var(--radius-sm);padding:12px;}
+
+  /* ---- Tabs / bottom nav ---- */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:50;box-shadow:0 -2px 12px rgba(21,22,46,0.05);}
+  .nav-btn{background:none;border:none;color:var(--text-dimmer);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-family:var(--font-body);font-weight:600;padding:4px 10px;border-radius:10px;transition:color .15s;}
+  .nav-btn.active{color:var(--text);}
+  .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;}
+
+  /* ---- Layer chips ---- */
+  .layer-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+  .chip{border:1px solid var(--border-strong);background:transparent;color:var(--text-dim);border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;transition:all .15s;}
+  .chip .dot{width:7px;height:7px;border-radius:50%;}
+  .chip.on{color:var(--text);border-color:transparent;}
+  .chip[data-layer="school"].on{background:var(--school-dim);}
+  .chip[data-layer="freelance"].on{background:var(--freelance-dim);}
+  .chip[data-layer="learning"].on{background:var(--learning-dim);}
+  .chip[data-layer="personal"].on{background:var(--personal-dim);}
+  .dot.school{background:var(--school);} .dot.freelance{background:var(--freelance);}
+  .dot.learning{background:var(--learning);} .dot.personal{background:var(--personal);}
+
+  /* ---- Buttons ---- */
+  .btn{border:none;border-radius:11px;padding:11px 16px;font-weight:700;font-size:14px;color:var(--bg);background:var(--text);}
+  .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);}
+  .btn-block{width:100%;}
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px;}
+  .icon-btn{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);flex-shrink:0;}
+  .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;}
+
+  /* ---- Today tab ---- */
+  .hero-line{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:2px;}
+  .hero-sub{color:var(--text-dim);font-size:13.5px;margin-bottom:18px;}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+  .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 10px;text-align:center;}
+  .stat-num{font-family:var(--font-mono);font-size:20px;font-weight:600;}
+  .stat-label{font-size:10.5px;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.04em;}
+
+  .agenda-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+  .agenda-item:last-child{border-bottom:none;}
+  .agenda-time{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);width:52px;flex-shrink:0;padding-top:2px;}
+  .agenda-bar{width:3px;border-radius:3px;align-self:stretch;flex-shrink:0;}
+  .agenda-body{flex:1;min-width:0;}
+  .agenda-title{font-size:14px;font-weight:600;}
+  .agenda-meta{font-size:12px;color:var(--text-dim);margin-top:1px;}
+  .empty-note{color:var(--text-dimmer);font-size:13px;padding:6px 2px;}
+
+  .focus-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .focus-row:last-child{border-bottom:none;}
+  .focus-check{width:19px;height:19px;border-radius:6px;border:1.5px solid var(--border-strong);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .focus-check.done{background:var(--freelance);border-color:var(--freelance);}
+  .focus-check.done svg{width:12px;height:12px;stroke:#fff;stroke-width:3;}
+  .focus-title{font-size:14px;font-weight:600;flex:1;}
+  .focus-title.done{text-decoration:line-through;color:var(--text-dimmer);}
+  .star-btn{background:none;border:none;color:var(--text-dimmer);}
+  .star-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;}
+  .star-btn.on svg{fill:var(--school);stroke:var(--school);}
+
+  /* ---- Tasks ---- */
+  .view-toggle{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;margin-bottom:14px;}
+  .view-toggle button{flex:1;background:none;border:none;color:var(--text-dim);font-size:12.5px;font-weight:700;padding:7px;border-radius:8px;}
+  .view-toggle button.active{background:var(--surface-3);color:var(--text);}
+
+  .task-row{display:flex;align-items:flex-start;gap:11px;padding:11px 4px;border-bottom:1px solid var(--border);}
+  .task-row:last-child{border-bottom:none;}
+  .task-check{width:20px;height:20px;border-radius:7px;border:1.5px solid var(--border-strong);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;}
+  .task-check.done{background:var(--freelance);border-color:var(--freelance);}
+  .task-check.done svg{width:12px;height:12px;stroke:#fff;stroke-width:3;}
+  .task-main{flex:1;min-width:0;}
+  .task-title{font-size:14.5px;font-weight:600;}
+  .task-title.done{text-decoration:line-through;color:var(--text-dimmer);}
+  .task-meta{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap;}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.03em;}
+  .tag.school{background:var(--school-dim);color:var(--school);}
+  .tag.freelance{background:var(--freelance-dim);color:var(--freelance);}
+  .tag.learning{background:var(--learning-dim);color:var(--learning);}
+  .tag.personal{background:var(--personal-dim);color:var(--personal);}
+  .due-txt{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);}
+  .due-txt.overdue{color:var(--personal);}
+
+  .board{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;}
+  .board-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;min-width:200px;flex-shrink:0;}
+  .board-col-title{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);margin-bottom:8px;padding:0 2px;}
+  .board-card{background:var(--surface-2);border-radius:10px;padding:9px 10px;margin-bottom:7px;font-size:13px;font-weight:600;}
+  .board-card-meta{margin-top:6px;display:flex;justify-content:space-between;align-items:center;}
+  .board-move{display:flex;gap:4px;}
+  .board-move button{background:var(--surface-3);border:none;color:var(--text-dim);width:20px;height:20px;border-radius:6px;font-size:11px;}
+
+  /* ---- Forms ---- */
+  .form-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+  .form-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:86vh;overflow-y:auto;border-top:1px solid var(--border-strong);}
+  .form-sheet h3{font-size:17px;margin-bottom:14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;font-weight:600;}
+  .field input,.field select,.field textarea{width:100%;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);border-radius:9px;padding:10px 11px;font-size:14px;}
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  .form-actions{display:flex;gap:10px;margin-top:6px;}
+  .form-actions .btn{flex:1;}
+
+  .fab{position:fixed;bottom:96px;right:calc(50% - 280px + 18px);background:var(--freelance);color:#fff;width:52px;height:52px;border-radius:16px;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(13,174,155,0.35);z-index:40;}
+  .fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;}
+  @media (max-width:600px){.fab{right:18px;}}
+
+  /* ---- Calendar (full month grid) ---- */
+  .month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .month-nav h2{font-size:18px;}
+  .month-nav-btns{display:flex;gap:8px;}
+  .weekday-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;}
+  .weekday-row div{text-align:center;font-size:10.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;}
+  .month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px;}
+  .day-cell{aspect-ratio:0.85;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;position:relative;}
+  .day-cell.pad{background:transparent;border-color:transparent;}
+  .day-cell.today{border-color:var(--freelance);border-width:1.5px;}
+  .day-cell.selected{background:var(--text);}
+  .day-cell.selected .day-num{color:var(--bg);}
+  .day-num{font-family:var(--font-mono);font-size:12.5px;font-weight:600;}
+  .day-dots{display:flex;gap:2px;margin-top:auto;flex-wrap:wrap;justify-content:center;}
+  .day-dots span{width:5px;height:5px;border-radius:50%;}
+
+  /* ---- Daily Planner ---- */
+  .cal-view-toggle{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;margin-bottom:14px;}
+  .cal-view-toggle button{flex:1;background:none;border:none;color:var(--text-dim);font-size:12.5px;font-weight:700;padding:7px;border-radius:8px;}
+  .cal-view-toggle button.active{background:var(--surface-3);color:var(--text);}
+  .day-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .day-nav h2{font-size:16px;}
+  .day-nav-btns{display:flex;gap:8px;}
+  .capacity-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .capacity-num{font-family:var(--font-mono);font-size:15px;font-weight:600;}
+  .capacity-num.over{color:var(--personal);}
+  .capacity-edit{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-dim);}
+  .capacity-edit input{width:44px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:7px;padding:4px 6px;font-size:12px;color:var(--text);text-align:center;}
+  .capacity-bar-track{background:var(--surface-3);height:8px;border-radius:5px;overflow:hidden;}
+  .capacity-bar-fill{height:100%;border-radius:5px;background:var(--freelance);transition:width .2s;}
+  .capacity-bar-fill.over{background:var(--personal);}
+  .planner-scroll{overflow-y:auto;max-height:600px;position:relative;margin:0 -4px 4px;padding:0 4px;}
+  .planner-grid{position:relative;margin-left:44px;}
+  .hour-row{height:104px;border-top:1px solid var(--border);position:relative;}
+  .hour-row:last-child{border-bottom:1px solid var(--border);}
+  .hour-label{position:absolute;left:-44px;top:-7px;width:38px;text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);}
+  .planner-block{position:absolute;left:2px;right:2px;border-radius:10px;padding:8px 26px 8px 10px;overflow:hidden;}
+  .planner-block-title{font-size:13.5px;font-weight:700;line-height:1.3;}
+  .planner-block-meta{font-size:11.5px;color:var(--text-dim);margin-top:3px;}
+  .planner-block-x{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--text-dimmer);display:flex;}
+  .planner-block-x svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;}
+  .unsched-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .unsched-row:last-child{border-bottom:none;}
+  .unsched-title{flex:1;font-size:13.5px;font-weight:600;}
+
+  /* ---- School timetable grid ---- */
+  .timetable-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px 6px;}
+  .timetable-grid{display:grid;grid-template-columns:repeat(7,120px);gap:8px;min-width:max-content;}
+  .timetable-col-head{font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;text-align:center;padding-bottom:6px;}
+  .timetable-col{display:flex;flex-direction:column;gap:6px;}
+  .timetable-class{background:var(--school-dim);border-left:3px solid var(--school);border-radius:8px;padding:7px 8px;}
+  .timetable-class .tt-time{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);}
+  .timetable-class .tt-subj{font-size:12px;font-weight:700;margin-top:1px;}
+  .timetable-class .tt-room{font-size:10.5px;color:var(--text-dim);}
+
+  /* ---- Dashboard chart ---- */
+  .bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px;margin:6px 0 4px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;}
+  .bar-fill{width:100%;background:var(--learning);border-radius:5px 5px 3px 3px;min-height:3px;}
+  .bar-lbl{font-size:10px;color:var(--text-dim);font-weight:600;}
+  .snapshot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .upcoming-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+  .upcoming-row:last-child{border-bottom:none;}
+
+  /* ---- Skill topics ---- */
+  .topics-list{margin:10px 0;}
+  .topic-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);}
+  .topic-row:last-child{border-bottom:none;}
+  .topic-check{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--border-strong);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .topic-check.done{background:var(--learning);border-color:var(--learning);}
+  .topic-check.done svg{width:11px;height:11px;stroke:#fff;stroke-width:3;}
+  .topic-name{font-size:13.5px;font-weight:600;flex:1;}
+  .topic-name.done{text-decoration:line-through;color:var(--text-dimmer);}
+  .topic-del{background:none;border:none;color:var(--text-dimmer);font-size:16px;line-height:1;padding:2px 4px;display:flex;}
+  .topic-del svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;}
+  .topic-add-row{display:flex;gap:7px;margin-top:8px;}
+  .topic-add-row input{flex:1;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;}
+  .topic-add-row button{background:var(--learning);color:#fff;border:none;border-radius:8px;padding:0 14px;font-weight:700;font-size:13px;}
+
+  /* ---- Hub sub-tabs ---- */
+  .subtabs{display:flex;gap:6px;margin-bottom:14px;}
+  .subtabs button{flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);padding:9px 4px;border-radius:10px;font-weight:700;font-size:12px;}
+  .subtabs button.active{background:var(--surface-3);color:var(--text);border-color:var(--border-strong);}
+
+  .client-card{border-left:3px solid var(--freelance);}
+  .client-head{display:flex;justify-content:space-between;align-items:center;}
+  .status-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;}
+  .status-lead{background:var(--learning-dim);color:var(--learning);}
+  .status-active{background:var(--freelance-dim);color:var(--freelance);}
+  .status-paused{background:var(--surface-3);color:var(--text-dim);}
+  .proj-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);}
+  .pay-pending{color:var(--school);} .pay-invoiced{color:var(--learning);} .pay-paid{color:var(--freelance);}
+
+  .class-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+  .class-row:last-child{border-bottom:none;}
+  .class-time{font-family:var(--font-mono);font-size:12px;color:var(--school);width:80px;flex-shrink:0;}
+  .progress-track{background:var(--surface-3);height:6px;border-radius:4px;overflow:hidden;margin-top:6px;}
+  .progress-fill{height:100%;background:var(--school);border-radius:4px;}
+
+  /* ---- Skills ---- */
+  .skill-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .skill-streak-num{font-family:var(--font-mono);color:var(--learning);font-size:13px;font-weight:600;}
+  .heatmap{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0 12px;}
+  .heatcell{aspect-ratio:1;border-radius:3px;background:var(--surface-3);}
+  .session-log{font-size:12.5px;color:var(--text-dim);display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--border);}
+
+  .empty-state{text-align:center;padding:36px 16px;color:var(--text-dimmer);}
+  .empty-state .stack-logo{margin:0 auto 12px;opacity:.5;}
+  .empty-state p{font-size:13.5px;margin:0;}
+
+  /* ---- Quick Capture / Inbox ---- */
+  .capture-btn{background:var(--text);color:var(--bg);border:none;border-radius:11px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .capture-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;}
+  .header-right{display:flex;align-items:center;gap:10px;}
+  .inbox-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .inbox-row:last-child{border-bottom:none;}
+  .inbox-body{flex:1;min-width:0;}
+  .inbox-text{font-size:13.5px;font-weight:600;}
+  .inbox-hints{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;}
+  .inbox-hint{font-size:10.5px;font-weight:700;color:var(--text-dim);background:var(--surface-2);padding:2px 7px;border-radius:6px;}
+  .inbox-actions{display:flex;gap:6px;flex-shrink:0;}
+
+  /* ---- Command Center ---- */
+  .cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .cc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm);}
+  .cc-card-title{font-size:12px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px;display:flex;align-items:center;gap:6px;}
+  .cc-line{font-size:12.5px;font-weight:600;padding:5px 0;border-top:1px solid var(--border);}
+  .cc-line:first-of-type{border-top:none;}
+  .cc-line .cc-sub{color:var(--text-dim);font-weight:500;font-size:11px;}
+  .cc-empty{font-size:12px;color:var(--text-dimmer);}
+  .cc-big{font-family:var(--font-mono);font-size:19px;font-weight:600;}
+  .cc-stat{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;}
+  .cc-stat-lbl{font-size:11.5px;color:var(--text-dim);}
+
+  /* ---- Freelance CRM ---- */
+  .crm-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+  .crm-stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 8px;text-align:center;}
+  .crm-stat-num{font-family:var(--font-mono);font-size:15px;font-weight:600;}
+  .crm-stat-lbl{font-size:9.5px;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.03em;}
+  .status-contacted{background:var(--school-dim);color:var(--school);}
+  .status-proposal{background:var(--school-dim);color:var(--school);}
+  .status-negotiation{background:var(--personal-dim);color:var(--personal);}
+  .status-completed{background:var(--surface-3);color:var(--text-dim);}
+  .client-contact-lines{margin-top:4px;font-size:11.5px;color:var(--text-dim);}
+  .client-contact-lines div{padding:1px 0;}
+  .followup-badge{font-size:11px;font-weight:700;margin-top:8px;padding:5px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;}
+  .followup-overdue{background:var(--personal-dim);color:var(--personal);}
+  .followup-today{background:var(--school-dim);color:var(--school);}
+  .followup-upcoming{background:var(--surface-2);color:var(--text-dim);}
+  .followup-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .followup-row:last-child{border-bottom:none;}
+  .followup-main{flex:1;min-width:0;}
+  .followup-client{font-size:13.5px;font-weight:600;}
+  .followup-when{font-size:11px;color:var(--text-dim);margin-top:1px;}
+  .proj-money{font-size:11px;color:var(--text-dim);margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= STORAGE SHIM (standalone PWA) =================
+   Outside the Claude.ai artifact sandbox there is no window.storage,
+   so this backs the same get/set/delete/list interface with the
+   browser's localStorage. Data lives only on this device/browser. */
+window.storage = {
+  async get(key){
+    const v = localStorage.getItem(key);
+    if(v===null) throw new Error('not found');
+    return {key, value:v, shared:false};
+  },
+  async set(key, value){
+    localStorage.setItem(key, value);
+    return {key, value, shared:false};
+  },
+  async delete(key){
+    localStorage.removeItem(key);
+    return {key, deleted:true, shared:false};
+  },
+  async list(prefix){
+    const keys = Object.keys(localStorage).filter(k=> !prefix || k.startsWith(prefix));
+    return {keys, prefix, shared:false};
+  }
+};
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+/* ================= STATE ================= */
+let state = null;
+const LAYER_META = {
+  school:{label:'School', color:'var(--school)'},
+  freelance:{label:'Freelance', color:'var(--freelance)'},
+  learning:{label:'Learning', color:'var(--learning)'},
+  personal:{label:'Personal', color:'var(--personal)'}
+};
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOW_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CLIENT_STATUSES = [
+  ['lead','Lead'],['contacted','Contacted'],['proposal','Proposal'],
+  ['negotiation','Negotiation'],['active','Active'],['paused','Paused'],['completed','Completed']
+];
+
+function defaultState(){
+  return {
+    activeTab:'dashboard',
+    hubTab:'freelance',
+    taskView:'list',
+    selectedDate: todayISO(),
+    selectedMonth: todayISO().slice(0,7),
+    calendarView:'month',
+    plannerCapacity:8,
+    activeLayers:{school:true, freelance:true, learning:true, personal:true},
+    tasks:[],
+    inbox:[],
+    classes:[],
+    readings:[],
+    clients:[],
+    freelanceProjects:[],
+    goals:[],
+    skills:[]
+  };
+}
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+
+async function loadState(){
+  try{
+    const res = await window.storage.get('stackline_state', false);
+    if(res && res.value){ state = JSON.parse(res.value); normalizeState(); return; }
+  }catch(e){ /* not found */ }
+  state = defaultState();
+}
+function normalizeState(){
+  if(!state.selectedMonth) state.selectedMonth = todayISO().slice(0,7);
+  if(state.activeTab==='today') state.activeTab='dashboard';
+  if(!state.goals) state.goals=[];
+  if(!state.calendarView) state.calendarView='month';
+  if(!state.plannerCapacity) state.plannerCapacity=8;
+  if(!state.inbox) state.inbox=[];
+  (state.clients||[]).forEach(c=>{
+    if(c.email===undefined) c.email='';
+    if(c.phone===undefined) c.phone='';
+    if(c.website===undefined) c.website='';
+    if(c.source===undefined) c.source='';
+    if(c.notes===undefined) c.notes='';
+    if(c.nextFollowUp===undefined) c.nextFollowUp='';
+    if(c.lastContact===undefined) c.lastContact='';
+  });
+  (state.freelanceProjects||[]).forEach(p=>{
+    if(p.value===undefined) p.value=0;
+    if(p.paidAmount===undefined) p.paidAmount=0;
+    if(p.paidDate===undefined) p.paidDate='';
+  });
+  (state.skills||[]).forEach(s=>{ if(!s.topics) s.topics=[]; });
+}
+let saveTimer=null;
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set('stackline_state', JSON.stringify(state), false); }
+    catch(e){ console.error('save failed', e); }
+  }, 200);
+}
+
+/* ================= ICONS ================= */
+const ICONS = {
+  today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="20" cy="18" r="0"/></svg>',
+  hub:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  skills:'<svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9L21 11l-6.6 2.1L12 20l-2.4-6.9L3 11l6.6-2.1z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  close:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.7 7-6.3-3.9L5.7 21l1.7-7-5.4-4.7 7.1-.7z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+};
+function stackLogo(){
+  return '<div class="stack-logo"><span></span><span></span><span></span></div>';
+}
+
+/* ================= RENDER ROOT ================= */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="brand">${stackLogo()}<div class="brand-name">Apex Stackline</div></div>
+      <div class="header-right">
+        <button class="capture-btn" title="Quick capture" onclick="openCaptureForm()">${ICONS.bolt}</button>
+        <div class="header-date">${new Date().toLocaleDateString('en-US',{weekday:'short'})}<br>${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+      </div>
+    </div>
+    <div id="tab-content"></div>
+  `;
+  renderTab();
+  renderNav();
+}
+
+function renderNav(){
+  let nav = document.getElementById('bottom-nav');
+  if(!nav){
+    nav = document.createElement('div');
+    nav.id='bottom-nav';
+    nav.className='bottom-nav';
+    document.body.appendChild(nav);
+  }
+  const tabs = [
+    ['dashboard','Dashboard','today'],
+    ['calendar','Calendar','calendar'],
+    ['tasks','Tasks','tasks'],
+    ['hub','Hub','hub'],
+    ['skills','Skills','skills']
+  ];
+  nav.innerHTML = tabs.map(([id,label,icon])=>`
+    <button class="nav-btn ${state.activeTab===id?'active':''}" onclick="setTab('${id}')">
+      ${ICONS[icon]}<span>${label}</span>
+    </button>
+  `).join('');
+}
+
+function setTab(id){ state.activeTab=id; saveState(); render(); }
+
+function renderTab(){
+  const c = document.getElementById('tab-content');
+  const fns = {dashboard:renderDashboard, calendar:renderCalendar, tasks:renderTasks, hub:renderHub, skills:renderSkills};
+  c.innerHTML = fns[state.activeTab]();
+  // FAB for tabs that support quick-add
+  const oldFab = document.getElementById('fab');
+  if(oldFab) oldFab.remove();
+  if(['tasks','hub','skills'].includes(state.activeTab)){
+    const fab = document.createElement('button');
+    fab.id='fab'; fab.className='fab';
+    fab.innerHTML = ICONS.plus;
+    fab.onclick = ()=>openQuickAdd();
+    document.body.appendChild(fab);
+  }
+}
+
+function openQuickAdd(){
+  if(state.activeTab==='tasks') return openTaskForm();
+  if(state.activeTab==='hub'){
+    if(state.hubTab==='freelance') return openClientForm();
+    if(state.hubTab==='school') return openClassForm();
+    return openGoalForm();
+  }
+  if(state.activeTab==='skills') return openSkillForm();
+}
+
+/* ================= HELPERS ================= */
+function layerFilterOn(layer){ return state.activeLayers[layer]; }
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function isOverdue(iso){ return iso && iso < todayISO(); }
+
+function layerChips(){
+  return `<div class="layer-chips">${Object.entries(LAYER_META).map(([key,m])=>`
+    <button class="chip ${state.activeLayers[key]?'on':''}" data-layer="${key}" onclick="toggleLayer('${key}')">
+      <span class="dot ${key}"></span>${m.label}
+    </button>`).join('')}</div>`;
+}
+function toggleLayer(key){ state.activeLayers[key] = !state.activeLayers[key]; saveState(); renderTab(); }
+
+/* ================= QUICK CAPTURE / INBOX ================= */
+function parseCapture(text){
+  const layerWords = {
+    school:/\b(school|class|exam|assignment|lecture|homework|tel\s?\d+|reading)\b/i,
+    freelance:/\b(client|invoice|freelance|proposal|payment|shopify|wordpress)\b/i,
+    learning:/\b(learn|study|course|practice|n8n)\b/i,
+    personal:/\b(personal|home|errand|gym)\b/i
+  };
+  let layer = null;
+  for(const [k,re] of Object.entries(layerWords)){ if(re.test(text)){ layer=k; break; } }
+  let dueDate = null;
+  if(/\btoday\b/i.test(text)) dueDate = todayISO();
+  else if(/\btomorrow\b/i.test(text)){ const d=new Date(); d.setDate(d.getDate()+1); dueDate=d.toISOString().slice(0,10); }
+  else {
+    const idx = DOW_FULL.findIndex(d=> new RegExp('\\b'+d+'\\b','i').test(text));
+    if(idx>=0){
+      const d=new Date(); let diff=(idx - d.getDay()+7)%7; if(diff===0) diff=7;
+      d.setDate(d.getDate()+diff); dueDate=d.toISOString().slice(0,10);
+    }
+  }
+  return {layer, dueDate};
+}
+function openCaptureForm(){
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>Quick capture</h3>
+      <div class="field"><input id="f-capture" placeholder="Type anything — a task, idea, link, reminder…" autofocus onkeydown="if(event.key==='Enter') submitCapture()"></div>
+      <div style="font-size:11.5px;color:var(--text-dim);margin:-4px 0 12px">Don't worry about deciding where it goes — you can sort it later from the Dashboard.</div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitCapture()">Capture</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+  setTimeout(()=>document.getElementById('f-capture')?.focus(), 50);
+}
+function submitCapture(){
+  const text = document.getElementById('f-capture').value.trim();
+  if(!text) return;
+  const {layer, dueDate} = parseCapture(text);
+  state.inbox.push({id:uid(), text, layer, dueDate, createdAt:todayISO()});
+  saveState(); closeForm(); render();
+}
+function dismissInboxItem(id){
+  state.inbox = state.inbox.filter(x=>x.id!==id);
+  saveState(); renderTab();
+}
+let __inboxConvertId = null;
+function convertInboxItem(id){
+  const item = state.inbox.find(x=>x.id===id); if(!item) return;
+  __inboxConvertId = id;
+  openTaskForm({title:item.text, layer:item.layer||'personal', dueDate:item.dueDate||''});
+}
+function renderInboxSection(){
+  if(!state.inbox.length) return '';
+  return `
+    <div class="section-title">Inbox · ${state.inbox.length} to sort</div>
+    <div class="card">
+      ${state.inbox.map(item=>`
+        <div class="inbox-row">
+          <div class="inbox-body">
+            <div class="inbox-text">${esc(item.text)}</div>
+            <div class="inbox-hints">
+              ${item.layer? `<span class="inbox-hint">${LAYER_META[item.layer].label}</span>` : ''}
+              ${item.dueDate? `<span class="inbox-hint">${fmtDate(item.dueDate)}</span>` : ''}
+              ${!item.layer && !item.dueDate? `<span class="inbox-hint">Unsorted</span>` : ''}
+            </div>
+          </div>
+          <div class="inbox-actions">
+            <button class="icon-btn" style="width:30px;height:30px" title="Turn into task" onclick="convertInboxItem('${item.id}')">${ICONS.check}</button>
+            <button class="icon-btn" style="width:30px;height:30px" title="Dismiss" onclick="dismissInboxItem('${item.id}')">${ICONS.close}</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+/* ================= DASHBOARD TAB ================= */
+function skillMastery(s){
+  const topics = s.topics||[];
+  if(!topics.length) return null;
+  return Math.round(topics.filter(t=>t.done).length/topics.length*100);
+}
+function renderCommandCenter(){
+  const iso = todayISO();
+  const weekFromNow = new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+
+  // Priority: overdue + due within 3 days, tasks and unpaid overdue projects
+  const priorityTasks = state.tasks
+    .filter(t=>!t.done && t.dueDate && t.dueDate<=new Date(Date.now()+3*864e5).toISOString().slice(0,10))
+    .sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,3);
+  const overdueProjects = state.freelanceProjects.filter(p=>p.dueDate && p.dueDate<iso && p.payment!=='paid');
+
+  // Money
+  const pipelineStages = ['lead','contacted','proposal','negotiation'];
+  const pipelineValue = state.clients.filter(c=>pipelineStages.includes(c.status))
+    .reduce((sum,c)=> sum + state.freelanceProjects.filter(p=>p.clientId===c.id).reduce((s,p)=>s+(p.value||0),0), 0);
+  const pendingValue = state.freelanceProjects.filter(p=>p.payment!=='paid').reduce((s,p)=>s+Math.max(0,(p.value||0)-(p.paidAmount||0)),0);
+  const activeClientCount = state.clients.filter(c=>c.status==='active').length;
+  const unpaidCount = state.freelanceProjects.filter(p=>p.payment!=='paid').length;
+
+  // School
+  const schoolTasksThisWeek = state.tasks.filter(t=>!t.done && t.layer==='school' && t.dueDate && t.dueDate>=iso && t.dueDate<=weekFromNow).length;
+  const readingsIncomplete = state.readings.filter(r=>r.status!=='done').length;
+
+  // Learning
+  const masteries = state.skills.map(s=>({name:s.name, pct:skillMastery(s)})).filter(m=>m.pct!==null);
+
+  return `
+    <div class="section-title">Command Center</div>
+    <div class="cc-grid">
+      <div class="cc-card">
+        <div class="cc-card-title">🔥 Priority</div>
+        ${priorityTasks.length||overdueProjects.length? `
+          ${priorityTasks.map(t=>`<div class="cc-line">${esc(t.title)}<div class="cc-sub">${isOverdue(t.dueDate)?'Overdue':'Due '+fmtDate(t.dueDate)}</div></div>`).join('')}
+          ${overdueProjects.map(p=>`<div class="cc-line">${esc(p.name)} payment<div class="cc-sub">Overdue</div></div>`).join('')}
+        ` : `<div class="cc-empty">Nothing urgent. Nice.</div>`}
+      </div>
+      <div class="cc-card">
+        <div class="cc-card-title">💰 Money</div>
+        <div class="cc-stat"><span class="cc-big">$${pendingValue.toFixed(0)}</span></div>
+        <div class="cc-stat-lbl">pending</div>
+        <div class="cc-line">${activeClientCount} active client${activeClientCount===1?'':'s'}</div>
+        <div class="cc-line">${unpaidCount} unpaid invoice${unpaidCount===1?'':'s'}</div>
+      </div>
+      <div class="cc-card">
+        <div class="cc-card-title">🎓 School</div>
+        <div class="cc-stat"><span class="cc-big">${schoolTasksThisWeek}</span></div>
+        <div class="cc-stat-lbl">tasks due this week</div>
+        <div class="cc-line">${readingsIncomplete} reading${readingsIncomplete===1?'':'s'} incomplete</div>
+      </div>
+      <div class="cc-card">
+        <div class="cc-card-title">📚 Learning</div>
+        ${masteries.length? masteries.slice(0,3).map(m=>`<div class="cc-line">${esc(m.name)}<div class="cc-sub">${m.pct}%</div></div>`).join('') : `<div class="cc-empty">Add topics under a skill to track mastery.</div>`}
+      </div>
+    </div>
+  `;
+}
+function renderDashboard(){
+  const iso = todayISO();
+  const weekday = new Date().getDay();
+  const todaysClasses = state.classes.filter(c=>c.day===weekday);
+  const todaysTasks = state.tasks.filter(t=>t.dueDate===iso && !t.done);
+  const agenda = [
+    ...todaysClasses.map(c=>({time:c.start, title:c.subject, meta:c.room||'Class', color:'var(--school)'})),
+    ...todaysTasks.map(t=>({time:t.dueTime||'—', title:t.title, meta:LAYER_META[t.layer].label, color:LAYER_META[t.layer].color}))
+  ].sort((a,b)=> (a.time||'').localeCompare(b.time||''));
+
+  const focusItems = state.tasks.filter(t=>t.focus);
+  const weekAgo = new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  let hoursThisWeek = 0;
+  state.skills.forEach(s=>s.sessions.forEach(sess=>{ if(sess.date>=weekAgo) hoursThisWeek += sess.duration/60; }));
+  const openTasksCount = state.tasks.filter(t=>!t.done).length;
+  const streak = computeCombinedStreak();
+
+  // 7-day completed-tasks bar chart
+  const days = [];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  const counts = days.map(d=> state.tasks.filter(t=>t.done && t.dueDate===d).length + state.skills.reduce((n,s)=>n+s.sessions.filter(x=>x.date===d).length,0));
+  const maxCount = Math.max(1, ...counts);
+
+  // freelance snapshot
+  const activeClients = state.clients.filter(c=>c.status==='active').length;
+  const pendingPay = state.freelanceProjects.filter(p=>p.payment!=='paid').length;
+
+  // skills snapshot
+  const totalTopics = state.skills.reduce((n,s)=>n+(s.topics||[]).length,0);
+  const doneTopics = state.skills.reduce((n,s)=>n+(s.topics||[]).filter(t=>t.done).length,0);
+
+  // upcoming deadlines (next 5, across tasks + freelance projects, from tomorrow or overdue)
+  const upcoming = [
+    ...state.tasks.filter(t=>!t.done && t.dueDate).map(t=>({title:t.title, date:t.dueDate, color:LAYER_META[t.layer].color, label:LAYER_META[t.layer].label})),
+    ...state.freelanceProjects.filter(p=>p.dueDate && p.payment!=='paid').map(p=>({title:p.name, date:p.dueDate, color:'var(--freelance)', label:'Freelance'}))
+  ].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+
+  return `
+    <div class="hero-line">${DOW_FULL[weekday]}</div>
+    <div class="hero-sub">${agenda.length} thing${agenda.length===1?'':'s'} on deck today · ${todaysClasses.length} class${todaysClasses.length===1?'':'es'}</div>
+
+    ${renderInboxSection()}
+    ${renderCommandCenter()}
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">${openTasksCount}</div><div class="stat-label">Open tasks</div></div>
+      <div class="stat-box"><div class="stat-num">${hoursThisWeek.toFixed(1)}h</div><div class="stat-label">Skill time /wk</div></div>
+      <div class="stat-box"><div class="stat-num">${streak}</div><div class="stat-label">Day streak</div></div>
+    </div>
+
+    <div class="section-title">Today's line-up</div>
+    <div class="card">
+      ${agenda.length? agenda.map(a=>`
+        <div class="agenda-item">
+          <div class="agenda-time">${a.time}</div>
+          <div class="agenda-bar" style="background:${a.color}"></div>
+          <div class="agenda-body"><div class="agenda-title">${esc(a.title)}</div><div class="agenda-meta">${a.meta}</div></div>
+        </div>`).join('') : `<div class="empty-note">Nothing scheduled — add a class or task and it'll show up here.</div>`}
+    </div>
+
+    <div class="section-title">Focus — working on now</div>
+    <div class="card">
+      ${focusItems.length? focusItems.map(t=>`
+        <div class="focus-row">
+          <button class="focus-check ${t.done?'done':''}" onclick="toggleDone('${t.id}')">${t.done?ICONS.check:''}</button>
+          <div class="focus-title ${t.done?'done':''}">${esc(t.title)}</div>
+          <span class="tag ${t.layer}">${LAYER_META[t.layer].label}</span>
+        </div>`).join('') : `<div class="empty-note">Star up to 5 tasks from the Tasks tab to pin them here.</div>`}
+    </div>
+
+    <div class="section-title">This week's activity</div>
+    <div class="card">
+      <div class="bar-chart">
+        ${counts.map((c,i)=>`
+          <div class="bar-col">
+            <div class="bar-fill" style="height:${(c/maxCount*100)||3}%"></div>
+            <div class="bar-lbl">${DOW[new Date(days[i]+'T00:00:00').getDay()]}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-title">Snapshot</div>
+    <div class="snapshot-grid">
+      <div class="card" style="border-left:3px solid var(--freelance)">
+        <div style="font-size:12px;color:var(--text-dim);font-weight:600">Freelance</div>
+        <div style="font-family:var(--font-mono);font-size:20px;font-weight:600;margin-top:4px">${activeClients}</div>
+        <div style="font-size:11.5px;color:var(--text-dim)">active client${activeClients===1?'':'s'}</div>
+        <div style="font-size:11.5px;color:var(--school);margin-top:6px;font-weight:600">${pendingPay} payment${pendingPay===1?'':'s'} outstanding</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--learning)">
+        <div style="font-size:12px;color:var(--text-dim);font-weight:600">Skills</div>
+        <div style="font-family:var(--font-mono);font-size:20px;font-weight:600;margin-top:4px">${doneTopics}/${totalTopics}</div>
+        <div style="font-size:11.5px;color:var(--text-dim)">topics mastered</div>
+      </div>
+    </div>
+
+    <div class="section-title">Upcoming deadlines</div>
+    <div class="card">
+      ${upcoming.length? upcoming.map(u=>`
+        <div class="upcoming-row">
+          <div><div style="font-weight:600;font-size:13.5px">${esc(u.title)}</div><div style="font-size:11px;color:var(--text-dim)">${u.label}</div></div>
+          <span class="due-txt ${isOverdue(u.date)?'overdue':''}">${fmtDate(u.date)}</span>
+        </div>`).join('') : `<div class="empty-note">Nothing on the horizon.</div>`}
+    </div>
+  `;
+}
+
+function computeCombinedStreak(){
+  // days in a row (ending today or yesterday) with at least one done task or skill session
+  const activityDates = new Set();
+  state.tasks.forEach(t=>{ if(t.done && t.dueDate) activityDates.add(t.dueDate); });
+  state.skills.forEach(s=>s.sessions.forEach(sess=>activityDates.add(sess.date)));
+  let streak=0; let d=new Date();
+  // allow today to be empty without breaking streak from yesterday
+  if(!activityDates.has(todayISO())){ d.setDate(d.getDate()-1); }
+  while(true){
+    const iso = d.toISOString().slice(0,10);
+    if(activityDates.has(iso)){ streak++; d.setDate(d.getDate()-1); } else break;
+  }
+  return streak;
+}
+
+function esc(s){ return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ================= CALENDAR TAB (full month grid) ================= */
+function dayEvents(iso){
+  const d = new Date(iso+'T00:00:00');
+  const dow = d.getDay();
+  const layers = new Set();
+  if(layerFilterOn('school') && state.classes.some(c=>c.day===dow)) layers.add('school');
+  state.tasks.forEach(t=>{ if(t.dueDate===iso && layerFilterOn(t.layer)) layers.add(t.layer); });
+  state.freelanceProjects.forEach(p=>{ if(p.dueDate===iso && layerFilterOn('freelance')) layers.add('freelance'); });
+  return layers;
+}
+function renderCalendar(){
+  if(state.calendarView==='planner') return renderPlanner();
+  const sel = state.selectedDate;
+  const [y,m] = state.selectedMonth.split('-').map(Number);
+  const firstOfMonth = new Date(y, m-1, 1);
+  const startPad = firstOfMonth.getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const monthLabel = firstOfMonth.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+
+  let cells = '';
+  for(let i=0;i<startPad;i++) cells += `<div class="day-cell pad"></div>`;
+  for(let day=1; day<=daysInMonth; day++){
+    const iso = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const layers = dayEvents(iso);
+    const isToday = iso===todayISO();
+    const isSel = iso===sel;
+    cells += `<button class="day-cell ${isToday?'today':''} ${isSel?'selected':''}" onclick="selectDate('${iso}')">
+      <div class="day-num">${day}</div>
+      <div class="day-dots">${[...layers].slice(0,3).map(l=>`<span style="background:${LAYER_META[l].color}"></span>`).join('')}</div>
+    </button>`;
+  }
+
+  const selDay = new Date(sel+'T00:00:00').getDay();
+  const classes = state.classes.filter(c=>c.day===selDay && layerFilterOn('school'));
+  const tasksDue = state.tasks.filter(t=>t.dueDate===sel && layerFilterOn(t.layer));
+  const fprojDue = state.freelanceProjects.filter(p=>p.dueDate===sel && layerFilterOn('freelance'));
+  const agenda = [
+    ...classes.map(c=>({time:c.start, title:c.subject, meta:'Class · '+(c.room||'—'), color:'var(--school)'})),
+    ...tasksDue.map(t=>({time:t.dueTime||'—', title:t.title, meta:LAYER_META[t.layer].label, color:LAYER_META[t.layer].color})),
+    ...fprojDue.map(p=>({time:'—', title:p.name+' due', meta:'Freelance project', color:'var(--freelance)'}))
+  ].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+
+  return `
+    ${layerChips()}
+    <div class="cal-view-toggle">
+      <button class="active" onclick="setCalendarView('month')">Month</button>
+      <button onclick="setCalendarView('planner')">Planner</button>
+    </div>
+    <div class="month-nav">
+      <h2>${monthLabel}</h2>
+      <div class="month-nav-btns">
+        <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
+        <button class="icon-btn" onclick="shiftMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="weekday-row">${DOW.map(d=>`<div>${d}</div>`).join('')}</div>
+    <div class="month-grid">${cells}</div>
+
+    <div class="section-title">${new Date(sel+'T00:00:00').toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'})}</div>
+    <div class="card">
+      ${agenda.length? agenda.map(a=>`
+        <div class="agenda-item">
+          <div class="agenda-time">${a.time}</div>
+          <div class="agenda-bar" style="background:${a.color}"></div>
+          <div class="agenda-body"><div class="agenda-title">${esc(a.title)}</div><div class="agenda-meta">${a.meta}</div></div>
+        </div>`).join('') : `<div class="empty-note">Nothing on this day for the layers you've got toggled on.</div>`}
+    </div>
+  `;
+}
+function selectDate(iso){ state.selectedDate=iso; state.selectedMonth=iso.slice(0,7); saveState(); renderTab(); }
+function shiftMonth(delta){
+  const [y,m] = state.selectedMonth.split('-').map(Number);
+  const d = new Date(y, m-1+delta, 1);
+  state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  saveState(); renderTab();
+}
+function setCalendarView(v){ state.calendarView=v; saveState(); renderTab(); }
+function shiftDay(delta){
+  const d = new Date(state.selectedDate+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  state.selectedDate = d.toISOString().slice(0,10);
+  state.selectedMonth = state.selectedDate.slice(0,7);
+  saveState(); renderTab();
+}
+
+/* ================= DAILY PLANNER ================= */
+const PLANNER_START = 6*60;   // 6:00 AM
+const PLANNER_END = 23*60;    // 11:00 PM
+const PLANNER_PX_PER_MIN = 1.73;
+function timeToMin(t){ if(!t) return null; const [h,m] = t.split(':').map(Number); return h*60+(m||0); }
+function minToClock12(min){
+  let h = Math.floor(min/60), m = min%60;
+  const suffix = h<12? 'AM':'PM';
+  let h12 = h%12; if(h12===0) h12=12;
+  return m? `${h12}:${String(m).padStart(2,'0')} ${suffix}` : `${h12} ${suffix}`;
+}
+function fmtHM(mins){
+  const h=Math.floor(mins/60), m=mins%60;
+  if(h && m) return `${h}h ${m}m`;
+  if(h) return `${h}h`;
+  return `${m}m`;
+}
+function renderPlanner(){
+  const iso = state.selectedDate;
+  const dow = new Date(iso+'T00:00:00').getDay();
+  const dayClasses = state.classes.filter(c=>c.day===dow && layerFilterOn('school'));
+  const dayTasksAll = state.tasks.filter(t=>t.dueDate===iso && !t.done && layerFilterOn(t.layer));
+  const scheduledTasks = dayTasksAll.filter(t=>t.dueTime);
+  const unscheduledTasks = dayTasksAll.filter(t=>!t.dueTime);
+
+  let scheduledMin = 0;
+  dayClasses.forEach(c=>{ const s=timeToMin(c.start), e=timeToMin(c.end); if(s!=null && e!=null) scheduledMin += Math.max(0,e-s); });
+  scheduledTasks.forEach(t=>{ scheduledMin += (t.duration||30); });
+
+  const capacityH = state.plannerCapacity || 8;
+  const capacityMin = capacityH*60;
+  const overCapacity = scheduledMin > capacityMin;
+  const pct = Math.min(100, Math.round(scheduledMin/capacityMin*100));
+
+  const blocks = [
+    ...dayClasses.map(c=>({start:timeToMin(c.start), dur:Math.max(15,timeToMin(c.end)-timeToMin(c.start)), title:c.subject, meta:c.room?('Class · '+c.room):'Class', color:'var(--school)'})),
+    ...scheduledTasks.map(t=>({start:timeToMin(t.dueTime), dur:t.duration||30, title:t.title, meta:LAYER_META[t.layer].label, color:LAYER_META[t.layer].color, id:t.id}))
+  ].filter(b=>b.start!=null && b.start>=PLANNER_START && b.start<PLANNER_END);
+
+  const hourRows = [];
+  for(let h=6; h<23; h++) hourRows.push(h);
+
+  const blocksHtml = blocks.map(b=>{
+    const top = (b.start-PLANNER_START)*PLANNER_PX_PER_MIN;
+    const height = Math.max(48, b.dur*PLANNER_PX_PER_MIN - 4);
+    return `<div class="planner-block" style="top:${top}px;height:${height}px;background:${b.color}1f;border-left:3px solid ${b.color}">
+      <div class="planner-block-title">${esc(b.title)}</div>
+      <div class="planner-block-meta">${minToClock12(b.start)} · ${fmtHM(b.dur)}${b.meta?' · '+esc(b.meta):''}</div>
+      ${b.id? `<button class="planner-block-x" onclick="unscheduleTask('${b.id}')">${ICONS.close}</button>` : ''}
+    </div>`;
+  }).join('');
+
+  return `
+    ${layerChips()}
+    <div class="cal-view-toggle">
+      <button onclick="setCalendarView('month')">Month</button>
+      <button class="active" onclick="setCalendarView('planner')">Planner</button>
+    </div>
+    <div class="day-nav">
+      <h2>${new Date(iso+'T00:00:00').toLocaleDateString('en-US',{weekday:'long', month:'short', day:'numeric'})}</h2>
+      <div class="day-nav-btns">
+        <button class="icon-btn" onclick="shiftDay(-1)">‹</button>
+        <button class="icon-btn" onclick="shiftDay(1)">›</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="capacity-row">
+        <div><span class="capacity-num ${overCapacity?'over':''}">${fmtHM(scheduledMin)}</span> <span style="color:var(--text-dim);font-size:12.5px">scheduled</span></div>
+        <div class="capacity-edit">/ <input type="number" min="1" max="16" value="${capacityH}" onchange="setPlannerCapacity(this.value)"> h available</div>
+      </div>
+      <div class="capacity-bar-track"><div class="capacity-bar-fill ${overCapacity?'over':''}" style="width:${pct}%"></div></div>
+      ${overCapacity? `<div style="font-size:11.5px;color:var(--personal);margin-top:6px;font-weight:600">You're over capacity for today — consider moving something.</div>` : ''}
+    </div>
+
+    <div class="section-title">Timeline</div>
+    <div class="card">
+      <div class="planner-scroll">
+        <div class="planner-grid" style="height:${(PLANNER_END-PLANNER_START)*PLANNER_PX_PER_MIN}px">
+          ${hourRows.map(h=>`<div class="hour-row"><span class="hour-label">${minToClock12(h*60)}</span></div>`).join('')}
+          ${blocksHtml}
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Unscheduled today</div>
+    <div class="card">
+      ${unscheduledTasks.length? unscheduledTasks.map(t=>`
+        <div class="unsched-row">
+          <span class="tag ${t.layer}">${LAYER_META[t.layer].label}</span>
+          <div class="unsched-title">${esc(t.title)}</div>
+          <button class="btn btn-ghost btn-sm" onclick="openScheduleForm('${t.id}')">Schedule</button>
+        </div>`).join('') : `<div class="empty-note">Everything due today is on the timeline, or there's nothing due today.</div>`}
+    </div>
+  `;
+}
+function setPlannerCapacity(val){
+  const n = parseFloat(val);
+  state.plannerCapacity = n>0? n : 8;
+  saveState(); renderTab();
+}
+function openScheduleForm(taskId){
+  const t = state.tasks.find(x=>x.id===taskId); if(!t) return;
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>Schedule "${esc(t.title)}"</h3>
+      <div class="field-row">
+        <div class="field"><label>Start time</label><input type="time" id="f-schstart" value="${t.dueTime||'09:00'}"></div>
+        <div class="field"><label>Duration (min)</label><input type="number" id="f-schdur" value="${t.duration||30}" min="5" step="5"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitSchedule('${taskId}')">Add to timeline</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitSchedule(taskId){
+  const t = state.tasks.find(x=>x.id===taskId); if(!t) return;
+  const start = document.getElementById('f-schstart').value;
+  const dur = parseInt(document.getElementById('f-schdur').value,10)||30;
+  if(!start) return;
+  t.dueTime = start; t.duration = dur;
+  saveState(); closeForm(); renderTab();
+}
+function unscheduleTask(taskId){
+  const t = state.tasks.find(x=>x.id===taskId); if(!t) return;
+  t.dueTime = ''; saveState(); renderTab();
+}
+
+/* ================= TASKS TAB ================= */
+function renderTasks(){
+  const visible = state.tasks.filter(t=>layerFilterOn(t.layer));
+  const sorted = [...visible].sort((a,b)=>{
+    if(a.done!==b.done) return a.done?1:-1;
+    return (a.dueDate||'9999').localeCompare(b.dueDate||'9999');
+  });
+
+  if(state.taskView==='board'){
+    const cols = [['todo','Backlog'],['doing','In Progress'],['review','Review'],['done','Done']];
+    return `
+      ${layerChips()}
+      <div class="view-toggle">
+        <button class="${state.taskView==='list'?'active':''}" onclick="setTaskView('list')">List</button>
+        <button class="${state.taskView==='board'?'active':''}" onclick="setTaskView('board')">Board</button>
+      </div>
+      ${cols.map(([key,label])=>`
+        <div class="card">
+          <div class="board-col-title">${label} · ${visible.filter(t=>(t.status||'todo')===key).length}</div>
+          ${visible.filter(t=>(t.status||'todo')===key).map(t=>`
+            <div class="board-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div style="flex:1">${esc(t.title)}</div>
+                <button class="icon-btn" style="width:26px;height:26px;flex-shrink:0" onclick="deleteTask('${t.id}')">${ICONS.close}</button>
+              </div>
+              <div class="board-card-meta">
+                <span class="tag ${t.layer}">${LAYER_META[t.layer].label}</span>
+                <div class="board-move">
+                  <button onclick="moveTaskStatus('${t.id}',-1)">‹</button>
+                  <button onclick="moveTaskStatus('${t.id}',1)">›</button>
+                </div>
+              </div>
+            </div>`).join('') || `<div class="empty-note">Nothing here</div>`}
+        </div>`).join('')}
+    `;
+  }
+
+  return `
+    ${layerChips()}
+    <div class="view-toggle">
+      <button class="${state.taskView==='list'?'active':''}" onclick="setTaskView('list')">List</button>
+      <button class="${state.taskView==='board'?'active':''}" onclick="setTaskView('board')">Board</button>
+    </div>
+    <div class="card">
+      ${sorted.length? sorted.map(t=>`
+        <div class="task-row">
+          <button class="task-check ${t.done?'done':''}" onclick="toggleDone('${t.id}')">${t.done?ICONS.check:''}</button>
+          <div class="task-main">
+            <div class="task-title ${t.done?'done':''}">${esc(t.title)}</div>
+            <div class="task-meta">
+              <span class="tag ${t.layer}">${LAYER_META[t.layer].label}</span>
+              ${t.dueDate? `<span class="due-txt ${isOverdue(t.dueDate)&&!t.done?'overdue':''}">${fmtDate(t.dueDate)}</span>` : ''}
+            </div>
+          </div>
+          <button class="star-btn ${t.focus?'on':''}" onclick="toggleFocus('${t.id}')">${ICONS.star}</button>
+          <button class="icon-btn" style="width:30px;height:30px" onclick="deleteTask('${t.id}')">${ICONS.close}</button>
+        </div>`).join('') : `<div class="empty-state">${stackLogo()}<p>No tasks yet. Tap + to add your first one.</p></div>`}
+    </div>
+  `;
+}
+function setTaskView(v){ state.taskView=v; saveState(); renderTab(); }
+function deleteTask(id){
+  state.tasks = state.tasks.filter(x=>x.id!==id);
+  saveState(); renderTab();
+}
+function toggleDone(id){ const t=state.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; if(t.done) t.status='done'; saveState(); renderTab(); } }
+function toggleFocus(id){
+  const t=state.tasks.find(x=>x.id===id);
+  if(!t) return;
+  if(!t.focus && state.tasks.filter(x=>x.focus).length>=5){ alert('Focus list is capped at 5 — unstar something first.'); return; }
+  t.focus=!t.focus; saveState(); renderTab();
+}
+function moveTaskStatus(id,dir){
+  const order=['todo','doing','review','done'];
+  const t=state.tasks.find(x=>x.id===id); if(!t) return;
+  let idx = order.indexOf(t.status||'todo');
+  idx = Math.min(order.length-1, Math.max(0, idx+dir));
+  t.status = order[idx];
+  t.done = t.status==='done';
+  saveState(); renderTab();
+}
+
+function openTaskForm(prefill){
+  prefill = prefill || {};
+  const overlay = document.createElement('div');
+  overlay.className='form-overlay';
+  overlay.innerHTML = `
+    <div class="form-sheet">
+      <h3>New task</h3>
+      <div class="field"><label>Title</label><input id="f-title" placeholder="e.g. Finish econ problem set" value="${esc(prefill.title||'')}"></div>
+      <div class="field-row">
+        <div class="field"><label>Layer</label>
+          <select id="f-layer">${Object.entries(LAYER_META).map(([k,m])=>`<option value="${k}" ${prefill.layer===k?'selected':''}>${m.label}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Due date</label><input type="date" id="f-date" value="${prefill.dueDate||todayISO()}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Start time (optional)</label><input type="time" id="f-time"></div>
+        <div class="field"><label>Duration (min)</label><input type="number" id="f-dur" value="30" min="5" step="5"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitTask()">Add task</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function closeForm(){ document.querySelector('.form-overlay')?.remove(); __inboxConvertId=null; }
+function submitTask(){
+  const title = document.getElementById('f-title').value.trim();
+  if(!title) return;
+  const layer = document.getElementById('f-layer').value;
+  const dueDate = document.getElementById('f-date').value;
+  const dueTime = document.getElementById('f-time').value;
+  const duration = parseInt(document.getElementById('f-dur').value,10)||30;
+  state.tasks.push({id:uid(), title, layer, dueDate, dueTime, duration, status:'todo', done:false, focus:false});
+  if(__inboxConvertId){ state.inbox = state.inbox.filter(x=>x.id!==__inboxConvertId); __inboxConvertId=null; }
+  saveState(); closeForm(); renderTab();
+}
+
+/* ================= HUB TAB (Freelance + School) ================= */
+function renderHub(){
+  return `
+    <div class="subtabs">
+      <button class="${state.hubTab==='freelance'?'active':''}" onclick="setHubTab('freelance')">Freelance</button>
+      <button class="${state.hubTab==='school'?'active':''}" onclick="setHubTab('school')">School</button>
+      <button class="${state.hubTab==='goals'?'active':''}" onclick="setHubTab('goals')">Personal Dev</button>
+    </div>
+    ${state.hubTab==='freelance' ? renderFreelance() : state.hubTab==='school' ? renderSchool() : renderGoals()}
+  `;
+}
+function setHubTab(t){ state.hubTab=t; saveState(); renderTab(); }
+
+function statusLabel(key){ const s=CLIENT_STATUSES.find(x=>x[0]===key); return s? s[1] : key; }
+function followUpBucket(dateStr){
+  if(!dateStr) return null;
+  const iso = todayISO();
+  if(dateStr < iso) return 'overdue';
+  if(dateStr === iso) return 'today';
+  return 'upcoming';
+}
+function renderFreelance(){
+  const pipelineStages = ['lead','contacted','proposal','negotiation'];
+  const pipelineValue = state.clients.filter(c=>pipelineStages.includes(c.status))
+    .reduce((sum,c)=> sum + state.freelanceProjects.filter(p=>p.clientId===c.id).reduce((s,p)=>s+(p.value||0),0), 0);
+  const pendingValue = state.freelanceProjects.filter(p=>p.payment!=='paid').reduce((s,p)=>s+Math.max(0,(p.value||0)-(p.paidAmount||0)),0);
+  const thisMonth = todayISO().slice(0,7);
+  const paidThisMonth = state.freelanceProjects.filter(p=>p.paidDate && p.paidDate.slice(0,7)===thisMonth).reduce((s,p)=>s+(p.paidAmount||0),0);
+
+  const followUps = state.clients.filter(c=>c.nextFollowUp)
+    .map(c=>({client:c, bucket:followUpBucket(c.nextFollowUp)}))
+    .filter(x=>x.bucket)
+    .sort((a,b)=>a.client.nextFollowUp.localeCompare(b.client.nextFollowUp));
+
+  const statsHtml = `
+    <div class="crm-stats">
+      <div class="crm-stat-box"><div class="crm-stat-num">$${pipelineValue.toFixed(0)}</div><div class="crm-stat-lbl">Pipeline value</div></div>
+      <div class="crm-stat-box"><div class="crm-stat-num">$${pendingValue.toFixed(0)}</div><div class="crm-stat-lbl">Pending</div></div>
+      <div class="crm-stat-box"><div class="crm-stat-num">$${paidThisMonth.toFixed(0)}</div><div class="crm-stat-lbl">Paid this month</div></div>
+    </div>
+  `;
+
+  const followUpsHtml = followUps.length? `
+    <div class="section-title">Follow-ups</div>
+    <div class="card">
+      ${followUps.map(({client:c, bucket})=>`
+        <div class="followup-row">
+          <div class="followup-main">
+            <div class="followup-client">${esc(c.name)}</div>
+            <div class="followup-when">${bucket==='overdue'?'Overdue since '+fmtDate(c.nextFollowUp): bucket==='today'?'Due today' : 'Due '+fmtDate(c.nextFollowUp)}</div>
+          </div>
+          <span class="followup-badge followup-${bucket}">${bucket==='overdue'?'Overdue':bucket==='today'?'Today':'Upcoming'}</span>
+          <button class="btn btn-ghost btn-sm" onclick="markContacted('${c.id}')">Contacted</button>
+        </div>`).join('')}
+    </div>
+  ` : '';
+
+  if(!state.clients.length){
+    return statsHtml + `<div class="empty-state">${stackLogo()}<p>No clients yet. Tap + to add one.</p></div>`;
+  }
+
+  const clientsHtml = state.clients.map(c=>{
+    const projects = state.freelanceProjects.filter(p=>p.clientId===c.id);
+    return `
+    <div class="card client-card">
+      <div class="client-head">
+        <h3 style="font-size:16px">${esc(c.name)}</h3>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="status-pill status-${c.status}">${statusLabel(c.status)}</span>
+          <button class="icon-btn" style="width:28px;height:28px" onclick="openClientForm(${JSON.stringify(c.id)})">${ICONS.edit}</button>
+          <button class="icon-btn" style="width:28px;height:28px" onclick="deleteClient('${c.id}','${esc(c.name)}')">${ICONS.close}</button>
+        </div>
+      </div>
+      ${(c.email||c.phone||c.website)? `
+      <div class="client-contact-lines">
+        ${c.email? `<div>${esc(c.email)}</div>`:''}
+        ${c.phone? `<div>${esc(c.phone)}</div>`:''}
+        ${c.website? `<div>${esc(c.website)}</div>`:''}
+      </div>` : ''}
+      ${c.nextFollowUp? `<span class="followup-badge followup-${followUpBucket(c.nextFollowUp)}">Follow up ${fmtDate(c.nextFollowUp)}</span>` : ''}
+
+      ${projects.map(p=>{
+        const remaining = Math.max(0,(p.value||0)-(p.paidAmount||0));
+        return `
+        <div class="proj-line" style="flex-direction:column;align-items:stretch;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:600;font-size:13.5px">${esc(p.name)}</div>
+              <div style="font-size:11.5px;color:var(--text-dim)">${p.status}${p.dueDate? ' · due '+fmtDate(p.dueDate):''}</div>
+              ${p.value? `<div class="proj-money">$${(p.paidAmount||0).toFixed(0)} paid of $${(p.value||0).toFixed(0)}${remaining? ' · $'+remaining.toFixed(0)+' remaining':''}</div>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <select onchange="setPayment('${p.id}', this.value)" class="pay-${p.payment}" style="background:var(--surface-2);border:1px solid var(--border-strong);border-radius:8px;padding:5px 8px;font-size:11.5px;color:inherit">
+                <option value="pending" ${p.payment==='pending'?'selected':''}>Pending</option>
+                <option value="invoiced" ${p.payment==='invoiced'?'selected':''}>Invoiced</option>
+                <option value="paid" ${p.payment==='paid'?'selected':''}>Paid</option>
+              </select>
+              <button class="icon-btn" style="width:26px;height:26px" onclick="openProjectForm('${c.id}','${p.id}')">${ICONS.edit}</button>
+              <button class="icon-btn" style="width:26px;height:26px" onclick="deleteProject('${p.id}')">${ICONS.close}</button>
+            </div>
+          </div>
+        </div>
+      `;}).join('')}
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openProjectForm('${c.id}')">+ Add project</button>
+    </div>`;
+  }).join('');
+
+  return statsHtml + followUpsHtml + `<div class="section-title">Clients</div>` + clientsHtml;
+}
+function markContacted(id){
+  const c = state.clients.find(x=>x.id===id); if(!c) return;
+  c.lastContact = todayISO();
+  c.nextFollowUp = '';
+  saveState(); renderTab();
+}
+function setPayment(id,val){
+  const p=state.freelanceProjects.find(x=>x.id===id);
+  if(!p) return;
+  p.payment=val;
+  if(val==='paid'){ p.paidAmount=p.value||p.paidAmount||0; p.paidDate=todayISO(); }
+  else { p.paidDate=''; }
+  saveState(); renderTab();
+}
+function deleteClient(id, name){
+  if(!confirm(`Remove "${name}" and all their projects?`)) return;
+  state.clients = state.clients.filter(x=>x.id!==id);
+  state.freelanceProjects = state.freelanceProjects.filter(x=>x.clientId!==id);
+  saveState(); renderTab();
+}
+function deleteProject(id){
+  state.freelanceProjects = state.freelanceProjects.filter(x=>x.id!==id);
+  saveState(); renderTab();
+}
+
+function openClientForm(clientId){
+  const existing = clientId? state.clients.find(x=>x.id===clientId) : null;
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>${existing? 'Edit client' : 'New client'}</h3>
+      <div class="field"><label>Name</label><input id="f-cname" placeholder="e.g. Amara Studio" value="${esc(existing?existing.name:'')}"></div>
+      <div class="field"><label>Status</label>
+        <select id="f-cstatus">${CLIENT_STATUSES.map(([k,l])=>`<option value="${k}" ${existing&&existing.status===k?'selected':''}>${l}</option>`).join('')}</select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Email</label><input id="f-cemail" placeholder="name@company.com" value="${esc(existing?existing.email:'')}"></div>
+        <div class="field"><label>Phone / WhatsApp</label><input id="f-cphone" placeholder="+1 555…" value="${esc(existing?existing.phone:'')}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Website</label><input id="f-cwebsite" placeholder="client.com" value="${esc(existing?existing.website:'')}"></div>
+        <div class="field"><label>Source</label><input id="f-csource" placeholder="Referral, Upwork…" value="${esc(existing?existing.source:'')}"></div>
+      </div>
+      <div class="field"><label>Notes</label><input id="f-cnotes" placeholder="Anything worth remembering" value="${esc(existing?existing.notes:'')}"></div>
+      <div class="field"><label>Next follow-up</label><input type="date" id="f-cfollowup" value="${existing?existing.nextFollowUp||'':''}"></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitClient(${existing? `'${existing.id}'` : 'null'})">${existing?'Save changes':'Add client'}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitClient(existingId){
+  const name=document.getElementById('f-cname').value.trim(); if(!name) return;
+  const status=document.getElementById('f-cstatus').value;
+  const email=document.getElementById('f-cemail').value.trim();
+  const phone=document.getElementById('f-cphone').value.trim();
+  const website=document.getElementById('f-cwebsite').value.trim();
+  const source=document.getElementById('f-csource').value.trim();
+  const notes=document.getElementById('f-cnotes').value.trim();
+  const nextFollowUp=document.getElementById('f-cfollowup').value;
+  if(existingId){
+    const c = state.clients.find(x=>x.id===existingId);
+    if(c) Object.assign(c, {name, status, email, phone, website, source, notes, nextFollowUp});
+  } else {
+    state.clients.push({id:uid(), name, status, email, phone, website, source, notes, nextFollowUp, lastContact:''});
+  }
+  saveState(); closeForm(); renderTab();
+}
+function openProjectForm(clientId, projectId){
+  const existing = projectId? state.freelanceProjects.find(x=>x.id===projectId) : null;
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>${existing? 'Edit project' : 'New project'}</h3>
+      <div class="field"><label>Project name</label><input id="f-pname" placeholder="e.g. Landing page redesign" value="${esc(existing?existing.name:'')}"></div>
+      <div class="field-row">
+        <div class="field"><label>Status</label>
+          <select id="f-pstatus">
+            <option value="proposal" ${existing&&existing.status==='proposal'?'selected':''}>Proposal</option>
+            <option value="in progress" ${existing&&existing.status==='in progress'?'selected':''}>In progress</option>
+            <option value="review" ${existing&&existing.status==='review'?'selected':''}>Review</option>
+            <option value="done" ${existing&&existing.status==='done'?'selected':''}>Done</option>
+          </select>
+        </div>
+        <div class="field"><label>Due date</label><input type="date" id="f-pdate" value="${existing?existing.dueDate||'':''}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Contract value ($)</label><input type="number" id="f-pvalue" min="0" step="1" value="${existing?existing.value||0:0}"></div>
+        <div class="field"><label>Paid so far ($)</label><input type="number" id="f-ppaid" min="0" step="1" value="${existing?existing.paidAmount||0:0}"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitProject('${clientId}'${existing? `,'${existing.id}'` : ''})">${existing?'Save changes':'Add project'}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitProject(clientId, existingId){
+  const name=document.getElementById('f-pname').value.trim(); if(!name) return;
+  const status=document.getElementById('f-pstatus').value;
+  const dueDate=document.getElementById('f-pdate').value;
+  const value=parseFloat(document.getElementById('f-pvalue').value)||0;
+  const paidAmount=parseFloat(document.getElementById('f-ppaid').value)||0;
+  if(existingId){
+    const p = state.freelanceProjects.find(x=>x.id===existingId);
+    if(p){
+      Object.assign(p, {name, status, dueDate, value, paidAmount});
+      if(paidAmount>=value && value>0){ p.payment='paid'; if(!p.paidDate) p.paidDate=todayISO(); }
+    }
+  } else {
+    state.freelanceProjects.push({id:uid(), clientId, name, status, dueDate, value, paidAmount, payment: (paidAmount>=value&&value>0)?'paid':'pending', paidDate:''});
+  }
+  saveState(); closeForm(); renderTab();
+}
+
+function renderSchool(){
+  const weekday = new Date().getDay();
+  const todays = state.classes.filter(c=>c.day===weekday);
+  return `
+    <div class="section-title">Today's courses</div>
+    <div class="card">
+      ${todays.length? todays.map(c=>`
+        <div class="class-row"><div class="class-time">${c.start}–${c.end}</div>
+          <div style="flex:1"><div style="font-weight:600;font-size:13.5px">${esc(c.subject)}</div><div style="font-size:11.5px;color:var(--text-dim)">${esc(c.room||'')}</div></div>
+        </div>`).join('') : `<div class="empty-note">No classes today.</div>`}
+    </div>
+
+    <div class="section-title">Weekly timetable</div>
+    ${state.classes.length? [0,1,2,3,4,5,6].map(d=>{
+      const day = state.classes.filter(c=>c.day===d).sort((a,b)=>a.start.localeCompare(b.start));
+      if(!day.length) return '';
+      return `<div class="card" style="padding:12px 14px">
+        <div style="font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;margin-bottom:6px">${DOW_FULL[d]}</div>
+        ${day.map(c=>`
+          <div class="class-row">
+            <div class="class-time">${c.start}–${c.end}</div>
+            <div style="flex:1"><div style="font-weight:600;font-size:13.5px">${esc(c.subject)}</div>${c.room?`<div style="font-size:11.5px;color:var(--text-dim)">${esc(c.room)}</div>`:''}</div>
+            <button class="icon-btn" style="width:26px;height:26px" onclick="deleteClass('${c.id}')">${ICONS.close}</button>
+          </div>`).join('')}
+      </div>`;
+    }).join('') : `<div class="card"><div class="empty-note">No classes added yet. Tap + to build your timetable.</div></div>`}
+    <button class="btn btn-ghost btn-sm" style="margin:2px 0 4px" onclick="openReadingForm()">+ Add reading</button>
+
+    <div class="section-title">Readings</div>
+    <div class="card">
+      ${state.readings.length? state.readings.map(r=>`
+        <div class="card-flat" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="font-weight:600;font-size:13.5px;flex:1">${esc(r.title)}</div>
+            <select onchange="setReadingStatus('${r.id}', this.value)" style="background:var(--surface-3);border:1px solid var(--border-strong);border-radius:8px;padding:4px 7px;font-size:11px;color:inherit">
+              <option value="not-started" ${r.status==='not-started'?'selected':''}>Not started</option>
+              <option value="in-progress" ${r.status==='in-progress'?'selected':''}>In progress</option>
+              <option value="done" ${r.status==='done'?'selected':''}>Done</option>
+            </select>
+            <button class="icon-btn" style="width:26px;height:26px" onclick="deleteReading('${r.id}')">${ICONS.close}</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-dim);margin-top:2px">${esc(r.course||'')}</div>
+        </div>`).join('') : `<div class="empty-note">No readings tracked yet.</div>`}
+    </div>
+  `;
+}
+function setReadingStatus(id,val){ const r=state.readings.find(x=>x.id===id); if(r){ r.status=val; saveState(); } }
+function deleteClass(id){ state.classes = state.classes.filter(x=>x.id!==id); saveState(); renderTab(); }
+function deleteReading(id){ state.readings = state.readings.filter(x=>x.id!==id); saveState(); renderTab(); }
+
+/* ---- Personal Development (Goals) ---- */
+function renderGoals(){
+  if(!state.goals.length){
+    return `<div class="empty-state">${stackLogo()}<p>No goals yet. Tap + to set one and add tasks under it.</p></div>`;
+  }
+  return state.goals.map(g=>{
+    const tasks = g.tasks||[];
+    const done = tasks.filter(t=>t.done).length;
+    const pct = tasks.length? Math.round(done/tasks.length*100) : 0;
+    return `
+    <div class="card" style="border-left:3px solid var(--personal)">
+      <div class="client-head">
+        <h3 style="font-size:16px">${esc(g.name)}</h3>
+        <button class="icon-btn" style="width:28px;height:28px" onclick="deleteGoal('${g.id}','${esc(g.name)}')">${ICONS.close}</button>
+      </div>
+      ${g.notes? `<div style="font-size:12.5px;color:var(--text-dim);margin-top:2px">${esc(g.notes)}</div>` : ''}
+      <div class="progress-track" style="margin-top:10px"><div class="progress-fill" style="width:${pct}%;background:var(--personal)"></div></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:4px">${done}/${tasks.length} tasks done</div>
+
+      <div class="topics-list">
+        ${tasks.map(t=>`
+          <div class="topic-row">
+            <button class="topic-check ${t.done?'done':''}" style="${t.done?'background:var(--personal);border-color:var(--personal)':''}" onclick="toggleGoalTask('${g.id}','${t.id}')">${t.done?ICONS.check:''}</button>
+            <div class="topic-name ${t.done?'done':''}">${esc(t.title)}</div>
+            <button class="topic-del" onclick="deleteGoalTask('${g.id}','${t.id}')">${ICONS.close}</button>
+          </div>`).join('')}
+      </div>
+      <div class="topic-add-row">
+        <input type="text" id="goal-task-input-${g.id}" placeholder="Add a task for this goal" onkeydown="if(event.key==='Enter') addGoalTask('${g.id}')">
+        <button style="background:var(--personal)" onclick="addGoalTask('${g.id}')">Add</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openGoalForm(){
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>New goal</h3>
+      <div class="field"><label>Goal</label><input id="f-gname" placeholder="e.g. Build a personal brand"></div>
+      <div class="field"><label>Notes (optional)</label><input id="f-gnotes" placeholder="Why this matters, or a deadline"></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitGoal()">Add goal</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitGoal(){
+  const name=document.getElementById('f-gname').value.trim(); if(!name) return;
+  const notes=document.getElementById('f-gnotes').value.trim();
+  state.goals.push({id:uid(), name, notes, tasks:[]});
+  saveState(); closeForm(); renderTab();
+}
+function deleteGoal(id, name){
+  if(!confirm(`Remove goal "${name}" and its tasks?`)) return;
+  state.goals = state.goals.filter(x=>x.id!==id);
+  saveState(); renderTab();
+}
+function addGoalTask(goalId){
+  const input = document.getElementById('goal-task-input-'+goalId);
+  const title = input.value.trim(); if(!title) return;
+  const g = state.goals.find(x=>x.id===goalId); if(!g) return;
+  if(!g.tasks) g.tasks=[];
+  g.tasks.push({id:uid(), title, done:false});
+  saveState(); renderTab();
+}
+function toggleGoalTask(goalId, taskId){
+  const g = state.goals.find(x=>x.id===goalId); if(!g) return;
+  const t = (g.tasks||[]).find(x=>x.id===taskId); if(!t) return;
+  t.done = !t.done; saveState(); renderTab();
+}
+function deleteGoalTask(goalId, taskId){
+  const g = state.goals.find(x=>x.id===goalId); if(!g) return;
+  g.tasks = (g.tasks||[]).filter(x=>x.id!==taskId);
+  saveState(); renderTab();
+}
+
+function openClassForm(){
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>Add class</h3>
+      <div class="field"><label>Subject</label><input id="f-subj" placeholder="e.g. Microeconomics 201"></div>
+      <div class="field-row">
+        <div class="field"><label>Day</label>
+          <select id="f-day">${DOW_FULL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Room / link</label><input id="f-room" placeholder="Rm 204"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Start</label><input type="time" id="f-start" value="09:00"></div>
+        <div class="field"><label>End</label><input type="time" id="f-end" value="10:00"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitClass()">Add class</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitClass(){
+  const subject=document.getElementById('f-subj').value.trim(); if(!subject) return;
+  const day=parseInt(document.getElementById('f-day').value,10);
+  const room=document.getElementById('f-room').value.trim();
+  const start=document.getElementById('f-start').value;
+  const end=document.getElementById('f-end').value;
+  state.classes.push({id:uid(), subject, day, room, start, end});
+  saveState(); closeForm(); renderTab();
+}
+function openReadingForm(){
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>Add reading</h3>
+      <div class="field"><label>Title / chapter</label><input id="f-rtitle" placeholder="e.g. Ch. 4 — Elasticity"></div>
+      <div class="field"><label>Course</label><input id="f-rcourse" placeholder="e.g. Microeconomics 201"></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitReading()">Add reading</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitReading(){
+  const title=document.getElementById('f-rtitle').value.trim(); if(!title) return;
+  const course=document.getElementById('f-rcourse').value.trim();
+  state.readings.push({id:uid(), title, course, status:'not-started'});
+  saveState(); closeForm(); renderTab();
+}
+
+/* ================= SKILLS TAB ================= */
+function renderSkills(){
+  if(!state.skills.length){
+    return `<div class="empty-state">${stackLogo()}<p>No skills tracked yet. Tap + to add one.</p></div>`;
+  }
+  return state.skills.map(s=>{
+    const cells = buildHeatCells(s.sessions);
+    const streak = computeSkillStreak(s.sessions);
+    const recent = [...s.sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+    const topics = s.topics||[];
+    const doneCount = topics.filter(t=>t.done).length;
+    return `
+    <div class="card">
+      <div class="skill-head">
+        <h3 style="font-size:16px">${esc(s.name)}</h3>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="skill-streak-num">${streak} day streak</span>
+          <button class="icon-btn" style="width:28px;height:28px" onclick="removeSkill('${s.id}','${esc(s.name)}')">${ICONS.close}</button>
+        </div>
+      </div>
+      <div class="heatmap">${cells.map(c=>`<div class="heatcell" style="background:${c?'var(--learning)':'var(--surface-3)'};opacity:${c?0.5+Math.min(c/2,0.5):1}"></div>`).join('')}</div>
+      ${recent.length? recent.map(r=>`<div class="session-log"><span>${fmtDate(r.date)}${r.notes?' · '+esc(r.notes):''}</span><span>${r.duration}m</span></div>`).join('') : `<div class="empty-note">No sessions logged yet.</div>`}
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openSessionForm('${s.id}')">+ Log session</button>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div style="font-size:12px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:.04em">Topics to learn</div>
+          <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim)">${doneCount}/${topics.length}</div>
+        </div>
+        <div class="topics-list">
+          ${topics.length? topics.map(t=>`
+            <div class="topic-row">
+              <button class="topic-check ${t.done?'done':''}" onclick="toggleTopic('${s.id}','${t.id}')">${t.done?ICONS.check:''}</button>
+              <div class="topic-name ${t.done?'done':''}">${esc(t.name)}</div>
+              <button class="topic-del" onclick="deleteTopic('${s.id}','${t.id}')">${ICONS.close}</button>
+            </div>`).join('') : `<div class="empty-note">No topics yet — add what you want to learn below.</div>`}
+        </div>
+        <div class="topic-add-row">
+          <input type="text" id="topic-input-${s.id}" placeholder="e.g. Support &amp; resistance" onkeydown="if(event.key==='Enter') addTopic('${s.id}')">
+          <button onclick="addTopic('${s.id}')">Add</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function buildHeatCells(sessions){
+  const byDate = {};
+  sessions.forEach(s=>{ byDate[s.date]=(byDate[s.date]||0)+1; });
+  const cells=[];
+  for(let i=27;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    cells.push(byDate[d.toISOString().slice(0,10)]||0);
+  }
+  return cells;
+}
+function computeSkillStreak(sessions){
+  const dates = new Set(sessions.map(s=>s.date));
+  let streak=0; let d=new Date();
+  if(!dates.has(todayISO())) d.setDate(d.getDate()-1);
+  while(true){
+    const iso=d.toISOString().slice(0,10);
+    if(dates.has(iso)){ streak++; d.setDate(d.getDate()-1); } else break;
+  }
+  return streak;
+}
+function openSkillForm(){
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>New skill</h3>
+      <div class="field"><label>Skill name</label><input id="f-sname" placeholder="e.g. Copywriting"></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitSkill()">Add skill</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function submitSkill(){
+  const name=document.getElementById('f-sname').value.trim(); if(!name) return;
+  state.skills.push({id:uid(), name, sessions:[]});
+  saveState(); closeForm(); renderTab();
+}
+function openSessionForm(skillId){
+  const overlay=document.createElement('div'); overlay.className='form-overlay';
+  overlay.innerHTML=`
+    <div class="form-sheet">
+      <h3>Log session</h3>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input type="date" id="f-sdate" value="${todayISO()}"></div>
+        <div class="field"><label>Minutes</label><input type="number" id="f-sdur" value="30" min="1"></div>
+      </div>
+      <div class="field"><label>Notes</label><input id="f-snotes" placeholder="What did you work on?"></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+        <button class="btn" onclick="submitSession('${skillId}')">Log it</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.onclick=(e)=>{ if(e.target===overlay) closeForm(); };
+}
+function removeSkill(id, name){
+  if(!confirm(`Remove "${name}"? This deletes its sessions and topics too.`)) return;
+  state.skills = state.skills.filter(x=>x.id!==id);
+  saveState(); renderTab();
+}
+function addTopic(skillId){
+  const input = document.getElementById('topic-input-'+skillId);
+  const name = input.value.trim();
+  if(!name) return;
+  const s = state.skills.find(x=>x.id===skillId);
+  if(!s) return;
+  if(!s.topics) s.topics=[];
+  s.topics.push({id:uid(), name, done:false});
+  saveState(); renderTab();
+}
+function toggleTopic(skillId, topicId){
+  const s = state.skills.find(x=>x.id===skillId); if(!s) return;
+  const t = (s.topics||[]).find(x=>x.id===topicId); if(!t) return;
+  t.done = !t.done; saveState(); renderTab();
+}
+function deleteTopic(skillId, topicId){
+  const s = state.skills.find(x=>x.id===skillId); if(!s) return;
+  s.topics = (s.topics||[]).filter(x=>x.id!==topicId);
+  saveState(); renderTab();
+}
+function submitSession(skillId){
+  const date=document.getElementById('f-sdate').value || todayISO();
+  const duration=parseInt(document.getElementById('f-sdur').value,10)||0;
+  const notes=document.getElementById('f-snotes').value.trim();
+  const s=state.skills.find(x=>x.id===skillId);
+  if(s){ s.sessions.push({date,duration,notes}); saveState(); closeForm(); renderTab(); }
+}
+
+/* ================= INIT ================= */
+(async function init(){
+  await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
